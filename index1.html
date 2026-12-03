@@ -1,0 +1,984 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="EngAI">
+<meta name="theme-color" content="#05070f">
+<title>EngAI</title>
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%2305070f'/%3E%3Crect x='14' y='14' width='152' height='152' rx='30' fill='none' stroke='%2300e5ff' stroke-width='6'/%3E%3Ctext x='90' y='114' font-size='72' text-anchor='middle' font-family='Menlo,monospace' font-weight='bold' fill='%2300e5ff'%3EEn%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;500&family=Orbitron:wght@600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#05070f; --bg2:#0a0f1f; --card:rgba(12,20,40,.72); --text:#dff6ff; --sub:#7f9bb8; --line:rgba(0,229,255,.22);
+  --accent:#00e5ff; --accent2:#b14dff; --accent-soft:rgba(0,229,255,.12);
+  --good:#39ff9f; --good-soft:rgba(57,255,159,.12); --bad:#ff3d7f; --bad-soft:rgba(255,61,127,.14);
+  --warn:#ffd23f; --warn-soft:rgba(255,210,63,.12);
+  --glow:0 0 6px rgba(0,229,255,.55),0 0 18px rgba(0,229,255,.25);
+  --glow2:0 0 6px rgba(177,77,255,.6),0 0 18px rgba(177,77,255,.3);
+  --mono:"Share Tech Mono",ui-monospace,Menlo,monospace;
+  --tech:"Orbitron","Kanit",sans-serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;color:var(--text);
+  font-family:"Kanit",-apple-system,"Sukhumvit Set","Thonburi",sans-serif;font-size:16px;font-weight:300;
+  background:
+    radial-gradient(ellipse at 20% -10%,rgba(177,77,255,.25),transparent 55%),
+    radial-gradient(ellipse at 100% 110%,rgba(0,229,255,.18),transparent 55%),
+    linear-gradient(rgba(0,229,255,.05) 1px,transparent 1px) 0 0/28px 28px,
+    linear-gradient(90deg,rgba(0,229,255,.05) 1px,transparent 1px) 0 0/28px 28px,
+    var(--bg);}
+body{display:flex;flex-direction:column}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:8;
+  background:repeating-linear-gradient(0deg,rgba(255,255,255,.025) 0 1px,transparent 1px 3px)}
+b,strong{font-weight:500}
+header{padding:calc(env(safe-area-inset-top) + 10px) 16px 10px;display:flex;align-items:center;justify-content:space-between;
+  border-bottom:1px solid var(--line);background:linear-gradient(180deg,rgba(5,7,15,.9),rgba(5,7,15,.6));backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+header h1{font-family:var(--tech);font-size:20px;margin:0;font-weight:600;letter-spacing:1px;color:var(--accent);text-shadow:var(--glow)}
+header h1::before{content:"▸ ";color:var(--accent2);text-shadow:var(--glow2)}
+.streak{font-family:var(--mono);font-size:14px;color:var(--warn);padding:5px 10px;border-radius:6px;border:1px solid rgba(255,210,63,.45);
+  background:rgba(255,210,63,.07);box-shadow:0 0 10px rgba(255,210,63,.2)}
+main{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:0 16px 16px}
+.page{display:none}
+.page.active{display:block;animation:boot .35s ease-out}
+@keyframes boot{from{opacity:0;transform:translateY(6px);filter:blur(2px)}to{opacity:1;transform:none;filter:none}}
+nav{display:flex;background:rgba(5,9,20,.92);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 -6px 20px rgba(0,229,255,.08)}
+nav button{flex:1;background:none;border:0;padding:8px 0 6px;color:var(--sub);font-size:11px;display:flex;flex-direction:column;align-items:center;gap:3px;font-family:inherit;position:relative}
+nav button .ic{font-size:21px;line-height:1;filter:grayscale(1) brightness(.8);transition:.2s}
+nav button.active{color:var(--accent);text-shadow:var(--glow)}
+nav button.active .ic{filter:none drop-shadow(0 0 6px rgba(0,229,255,.8))}
+nav button.active::before{content:"";position:absolute;top:-1px;left:25%;right:25%;height:2px;background:var(--accent);box-shadow:var(--glow)}
+.card{position:relative;background:var(--card);border-radius:12px;padding:14px;margin:10px 0;border:1px solid var(--line);
+  backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);box-shadow:inset 0 0 20px rgba(0,229,255,.04)}
+.card::before,.card::after{content:"";position:absolute;width:12px;height:12px;border:2px solid var(--accent);pointer-events:none;opacity:.85}
+.card::before{top:-1px;left:-1px;border-right:0;border-bottom:0;border-top-left-radius:12px}
+.card::after{bottom:-1px;right:-1px;border-left:0;border-top:0;border-bottom-right-radius:12px}
+.row{display:flex;gap:8px;align-items:center}
+.btn{border:0;border-radius:10px;padding:12px 16px;font-size:16px;font-weight:500;min-height:44px;font-family:inherit;color:#03121a;
+  background:linear-gradient(90deg,var(--accent),#5ab8ff 55%,var(--accent2));box-shadow:var(--glow);letter-spacing:.3px}
+.btn:active{transform:scale(.97)}
+.btn.ghost{background:var(--accent-soft);color:var(--accent);border:1px solid var(--line);box-shadow:none}
+.btn.small{padding:8px 12px;font-size:14px;min-height:36px}
+.btn:disabled{opacity:.45;box-shadow:none}
+.btn.full{width:100%}
+input,textarea,select{font-size:16px;width:100%;padding:12px;border-radius:10px;border:1px solid var(--line);
+  background:rgba(0,10,25,.7);color:var(--text);font-family:inherit;outline:none;caret-color:var(--accent)}
+input:focus,textarea:focus,select:focus{border-color:var(--accent);box-shadow:var(--glow)}
+input::placeholder,textarea::placeholder{color:#4d6680}
+input[type=range]{accent-color:var(--accent);background:none;border:0}
+textarea{resize:vertical;min-height:90px}
+label{font-size:13px;color:var(--accent);display:block;margin:12px 0 6px;font-family:var(--mono);letter-spacing:.5px;text-transform:uppercase}
+.muted{color:var(--sub);font-size:14px}
+.hidden{display:none!important}
+hr{border-color:var(--line)!important}
+/* chat */
+#chatPage.active{display:flex;flex-direction:column;height:100%}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:4px 0 8px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;border:1px solid var(--line);background:rgba(0,229,255,.05);color:var(--text);border-radius:8px;padding:8px 12px;font-size:14px;font-family:inherit}
+.chip.active{background:rgba(0,229,255,.16);color:var(--accent);border-color:var(--accent);box-shadow:var(--glow);text-shadow:0 0 6px rgba(0,229,255,.6)}
+#chatLog{flex:1;overflow-y:auto;padding:4px 0}
+.msg{max-width:85%;margin:8px 0;display:flex;flex-direction:column;animation:boot .3s ease-out}
+.msg.me{margin-left:auto;align-items:flex-end}
+.bubble{padding:10px 14px;border-radius:14px;line-height:1.5;white-space:pre-wrap;word-wrap:break-word}
+.me .bubble{background:linear-gradient(135deg,rgba(177,77,255,.35),rgba(0,229,255,.25));border:1px solid rgba(177,77,255,.6);border-bottom-right-radius:3px;box-shadow:var(--glow2)}
+.ai .bubble{background:rgba(0,20,40,.8);border:1px solid var(--line);border-left:3px solid var(--accent);border-bottom-left-radius:3px;font-family:var(--mono);font-size:16px;letter-spacing:.2px}
+.tools{display:flex;gap:6px;margin-top:5px;flex-wrap:wrap}
+.tools button{border:1px solid var(--line);background:var(--accent-soft);color:var(--accent);border-radius:6px;padding:4px 9px;font-size:13px;font-family:inherit}
+.fix{background:var(--warn-soft);border:1px solid rgba(255,210,63,.3);color:var(--text);border-radius:10px;padding:8px 12px;margin-top:6px;font-size:14px;line-height:1.5;max-width:100%}
+.fix b{color:var(--good);text-shadow:0 0 6px rgba(57,255,159,.5)}
+.fix s{color:var(--bad)}
+.words{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.words button{border:1px dashed var(--accent2);background:none;color:#d6a8ff;border-radius:6px;padding:4px 9px;font-size:13px;font-family:inherit}
+.words button.added{border-style:solid;opacity:.55}
+.composer{display:flex;gap:8px;align-items:flex-end;padding:8px 0 4px}
+.composer textarea{min-height:44px;height:44px;max-height:120px;border-radius:22px;padding:11px 16px}
+.round{width:44px;height:44px;border-radius:50%;border:0;font-size:20px;flex:none;color:#03121a;
+  background:linear-gradient(135deg,var(--accent),var(--accent2));box-shadow:var(--glow)}
+.round.ghost{background:var(--accent-soft);color:var(--accent);border:1px solid var(--line);box-shadow:none}
+.round.rec{background:var(--bad);color:#fff;box-shadow:0 0 0 0 rgba(255,61,127,.7);animation:ring 1.2s infinite}
+@keyframes ring{0%{box-shadow:0 0 0 0 rgba(255,61,127,.7)}100%{box-shadow:0 0 0 16px rgba(255,61,127,0)}}
+.typing{color:var(--accent);font-family:var(--mono);font-size:14px;padding:6px 2px}
+.typing::after{content:"█";animation:caret 1s steps(1) infinite;margin-left:3px}
+@keyframes caret{50%{opacity:0}}
+/* vocab */
+.flash{min-height:220px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;cursor:pointer;
+  background:radial-gradient(circle at 50% 40%,rgba(0,229,255,.12),transparent 70%),var(--card)}
+.flash .w{font-family:var(--mono);font-size:34px;color:var(--accent);text-shadow:var(--glow);letter-spacing:1px}
+.flash .t{font-size:21px;margin-top:10px}
+.flash .ex{font-family:var(--mono);font-size:15px;color:var(--sub);margin-top:8px}
+.grade{display:flex;gap:8px}
+.grade button{flex:1;box-shadow:none}
+.g-hard{background:var(--bad-soft)!important;color:var(--bad)!important;border:1px solid var(--bad)!important}
+.g-ok{background:var(--warn-soft)!important;color:var(--warn)!important;border:1px solid var(--warn)!important}
+.g-easy{background:var(--good-soft)!important;color:var(--good)!important;border:1px solid var(--good)!important}
+.vitem{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px dashed var(--line)}
+.vitem:last-child{border-bottom:0}
+.vitem > div > b{font-family:var(--mono);color:var(--accent);font-size:17px}
+.vitem .del{background:none;border:0;color:var(--sub);font-size:18px;padding:4px 8px}
+.stat{display:flex;gap:10px}
+.stat div{flex:1;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 6px;text-align:center}
+.stat b{font-family:var(--tech);font-size:26px;display:block;color:var(--accent);text-shadow:var(--glow)}
+.stat div:nth-child(2) b{color:var(--warn);text-shadow:0 0 8px rgba(255,210,63,.6)}
+.stat div:nth-child(3) b{color:var(--good);text-shadow:0 0 8px rgba(57,255,159,.6)}
+.stat .muted{font-size:12px}
+/* speak */
+.target{font-family:var(--mono);font-size:22px;line-height:1.55}
+.target span{border-radius:4px;padding:0 3px}
+.target .ok{background:var(--good-soft);color:var(--good);text-shadow:0 0 6px rgba(57,255,159,.5)}
+.target .miss{background:var(--bad-soft);color:var(--bad);text-decoration:underline wavy}
+.score{font-family:var(--tech);font-size:44px;font-weight:700;text-align:center;text-shadow:0 0 14px currentColor}
+.bigmic{width:84px;height:84px;font-size:36px;margin:12px auto;display:block}
+#heard{font-family:var(--mono)}
+.result{line-height:1.6}
+.result .corr{font-family:var(--mono);font-size:18px;color:var(--good);text-shadow:0 0 6px rgba(57,255,159,.4)}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(80px + env(safe-area-inset-bottom));background:rgba(0,15,30,.95);color:var(--accent);
+  border:1px solid var(--accent);box-shadow:var(--glow);font-family:var(--mono);padding:10px 16px;border-radius:8px;font-size:14px;z-index:9;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90%}
+.toast.show{opacity:1}
+/* robot */
+.robotWrap{display:flex;align-items:center;gap:12px;padding:8px 0 2px}
+.robotSlot{position:relative;flex:none;width:96px;height:96px;border-radius:50%;
+  background:radial-gradient(circle,rgba(0,229,255,.18),transparent 68%)}
+.robotSlot::before{content:"";position:absolute;inset:-4px;border-radius:50%;border:1px dashed rgba(0,229,255,.45);animation:spin 14s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.robot{width:96px;height:96px;flex:none;overflow:visible;position:relative;filter:drop-shadow(0 0 6px rgba(0,229,255,.45))}
+.robot *{transform-box:fill-box;transform-origin:center}
+.robot .head{animation:float 3s ease-in-out infinite}
+.robot .eye{animation:blink 4.5s infinite}
+.robot .bar{transform:scaleY(.25);transition:transform .15s}
+.robot .bulb{fill:var(--accent2)}
+.robot .scan{animation:scan 2.4s linear infinite;opacity:.55}
+.robot.talking .bar{animation:talk .22s ease-in-out infinite alternate}
+.robot.talking .bar:nth-child(2){animation-delay:.07s}
+.robot.talking .bar:nth-child(3){animation-delay:.14s;animation-duration:.18s}
+.robot.talking .bar:nth-child(4){animation-delay:.03s}
+.robot.talking .bar:nth-child(5){animation-delay:.11s;animation-duration:.26s}
+.robot.talking .head{animation:nod .45s ease-in-out infinite alternate}
+.robot.talking .bulb,.robot.thinking .bulb{animation:glow .3s infinite alternate}
+.robot.thinking .pupil{transform:translate(2px,-3px)}
+.robot.thinking .brow{transform:translateY(-2px) rotate(-6deg)}
+.robot.listening .eye{fill:var(--bad)}
+.robot.happy .eye{transform:scaleY(.45);fill:var(--good)}
+@keyframes blink{0%,93%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}
+@keyframes talk{from{transform:scaleY(.25)}to{transform:scaleY(1)}}
+@keyframes nod{from{transform:translateY(0) rotate(-1.5deg)}to{transform:translateY(-2px) rotate(1.5deg)}}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}
+@keyframes glow{from{opacity:.35}to{opacity:1}}
+@keyframes scan{0%{transform:translateY(-10px)}100%{transform:translateY(12px)}}
+.robotInfo b{font-family:var(--tech);font-size:16px;display:block;color:var(--accent);text-shadow:var(--glow);letter-spacing:1px}
+.robotStatus{font-family:var(--mono);font-size:13px;color:var(--good)}
+.robotStatus::before{content:"● ";animation:caret 1.4s steps(1) infinite}
+.speechTip{font-family:var(--mono);background:rgba(0,20,40,.85);border:1px solid var(--accent);border-radius:10px;border-bottom-left-radius:2px;padding:7px 11px;font-size:14px;margin-top:5px;max-height:3.3em;overflow:hidden;box-shadow:var(--glow)}
+.switch{display:flex;align-items:center;justify-content:space-between;margin-top:12px;gap:10px}
+.switch input{width:auto;transform:scale(1.3);accent-color:var(--accent)}
+.warnbox{background:var(--warn-soft);border:1px solid rgba(255,210,63,.35);border-radius:10px;padding:10px 12px;font-size:14px;line-height:1.5}
+select option{background:#0a0f1f}
+/* robot stage (1/3 screen) */
+.robotStage{position:relative;height:33vh;height:33svh;min-height:210px;display:flex;justify-content:center;align-items:flex-end;margin:0 -16px 4px;overflow:hidden;
+  border-bottom:1px solid var(--line);background:radial-gradient(ellipse at 50% 70%,rgba(0,229,255,.16),transparent 65%)}
+.robotStage .robotSlot{height:100%;width:auto;aspect-ratio:1/1;border-radius:0;background:none}
+.robotStage .robotSlot::before{inset:8% 10% 18%;border-radius:50%}
+.robotStage .robotSlot::after{content:"";position:absolute;inset:2% 4% 12%;border-radius:50%;border:1px solid rgba(177,77,255,.25);border-top-color:transparent;border-bottom-color:transparent;animation:spin 9s linear infinite reverse}
+.robotStage .robot{width:100%;height:100%;filter:drop-shadow(0 0 10px rgba(0,229,255,.35))}
+.robotHud{position:absolute;top:8px;left:16px;z-index:2}
+.robotStage .speechTip{position:absolute;left:16px;right:16px;bottom:10px;margin:0;text-align:center;z-index:2;border-radius:10px;background:rgba(0,12,28,.82);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+.robot .torso{animation:breathe 3.6s ease-in-out infinite}
+.robot .core{animation:core 2.4s ease-in-out infinite}
+.robot .earRing{animation:glow 1.8s ease-in-out infinite alternate}
+.robot.talking .core{animation:core .35s ease-in-out infinite}
+.robot.talking .earRing{animation:glow .25s infinite alternate}
+.robot.talking .bar:nth-child(6){animation-delay:.05s;animation-duration:.2s}
+.robot.talking .bar:nth-child(7){animation-delay:.12s;animation-duration:.24s}
+.robot.thinking .core{animation:core .9s ease-in-out infinite}
+.robot.listening .core{fill:var(--bad)}
+.robot.listening .earRing{stroke:var(--bad);animation:glow .4s infinite alternate}
+.robot.thinking .pupil{transform:translate(3px,-4px)}
+@keyframes breathe{0%,100%{transform:scaleY(1)}50%{transform:scaleY(1.015) translateY(-1px)}}
+@keyframes core{0%,100%{transform:scale(.85);opacity:.75}50%{transform:scale(1.12);opacity:1}}
+@keyframes scan{0%{transform:translateY(-16px)}100%{transform:translateY(18px)}}
+#speakPage .robotStage{height:26vh;height:26svh;min-height:180px}
+/* human android */
+.robot.human .scan{opacity:.08}
+.robot.human .lid{transform:scaleY(0);transform-origin:top;animation:lid 5s infinite}
+.robot.human .lid:nth-of-type(2){animation-delay:0s}
+@keyframes lid{0%,93%,100%{transform:scaleY(0)}95.5%{transform:scaleY(1)}}
+.robot.human .iris{transition:transform .35s ease}
+.robot.human .brow{transition:transform .35s ease}
+.robot.human .mouthIn{transform:scaleY(.05);opacity:.9}
+.robot.human .lowerLip{transition:transform .1s}
+.robot.human .smileG{opacity:0;transition:opacity .25s}
+.robot.human .lips{transition:opacity .25s}
+.robot.human.talking .mouthIn{animation:mouthTalk .62s ease-in-out infinite}
+.robot.human.talking .lowerLip{animation:lipTalk .62s ease-in-out infinite}
+@keyframes mouthTalk{0%{transform:scaleY(.1)}18%{transform:scaleY(.85)}34%{transform:scaleY(.3)}52%{transform:scaleY(1)}70%{transform:scaleY(.2)}85%{transform:scaleY(.7)}100%{transform:scaleY(.1)}}
+@keyframes lipTalk{0%{transform:translateY(0)}18%{transform:translateY(4px)}34%{transform:translateY(1px)}52%{transform:translateY(5px)}70%{transform:translateY(.5px)}85%{transform:translateY(3.5px)}100%{transform:translateY(0)}}
+.robot.human.talking .head{animation:humanNod 2.4s ease-in-out infinite}
+@keyframes humanNod{0%,100%{transform:rotate(0)}25%{transform:rotate(-1.5deg) translateY(-1px)}60%{transform:rotate(1.2deg)}}
+.robot.human.talking .browL,.robot.human.talking .browR{animation:browTalk 1.9s ease-in-out infinite}
+@keyframes browTalk{0%,100%{transform:translateY(0)}40%{transform:translateY(-2px)}}
+.robot.human.thinking .iris{transform:translate(2.5px,-1.5px)}
+.robot.human.thinking .browL{transform:translateY(-3px)}
+.robot.human.thinking .head{animation:none;transform:rotate(-3deg)}
+.robot.human.listening .iris{transform:translate(0,1px)}
+.robot.human.listening .head{animation:none;transform:rotate(2.5deg)}
+.robot.human.happy .lips{opacity:0}
+.robot.human.happy .smileG{opacity:1}
+.robot.human.happy .browL,.robot.human.happy .browR{transform:translateY(-2px)}
+.robot.human .head{transition:transform .4s ease}
+/* portrait scene */
+.robotStage{background:#0b1426}
+.robotStage .stageBg{position:absolute;inset:0;z-index:0}
+.robotStage .stageBg svg{width:100%;height:100%;display:block}
+.robotStage .robotSlot{z-index:1}
+.robotStage .robotSlot::before,.robotStage .robotSlot::after{display:none}
+.robotStage .robot{filter:drop-shadow(0 6px 14px rgba(0,0,0,.4))}
+.robot.human .scan{opacity:.05}
+.robotHud{background:rgba(5,10,22,.6);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);padding:6px 10px;border-radius:10px;border:1px solid var(--line)}
+.stageBg .clouds{animation:drift 40s linear infinite alternate}
+@keyframes drift{from{transform:translateX(-12px)}to{transform:translateX(12px)}}
+.robot.human.listening .iris{transform:translate(0,1px)}
+/* white android */
+.robot [transform]{transform-box:view-box;transform-origin:0 0}
+.robot.android .hand{transform-origin:50% 100%;animation:handIdle 4s ease-in-out infinite}
+@keyframes handIdle{0%,100%{transform:rotate(0)}50%{transform:rotate(-2deg) translateY(-1px)}}
+.robot.android.talking .hand{animation:handTalk 1.6s ease-in-out infinite}
+@keyframes handTalk{0%,100%{transform:rotate(0)}30%{transform:rotate(-6deg) translateY(-3px)}65%{transform:rotate(3deg)}}
+.robot.android.happy .hand{transform:rotate(-8deg) translateY(-4px)}
+.robot.android .scan{opacity:.12}
+.robotStage .robot.android{filter:drop-shadow(0 0 14px rgba(0,229,255,.25))}
+.stageBg .clouds{transform-origin:50% 45%;transform-box:view-box;animation:spin 40s linear infinite}
+/* classic robot */
+.robot.classic .bulb{fill:#4f6bed}
+.robotStage .robot.classic{filter:drop-shadow(0 0 14px rgba(0,229,255,.25))}
+/* smiling classic */
+.robot.classic .bar{transform:scaleY(.9);transform-origin:top}
+.robot.classic.talking .bar{transform-origin:top}
+.robot.classic .eyeSmile{transform-origin:bottom}
+.robot.classic.happy .eyeSmile{transform:scaleY(1.25)}
+.robot.classic.thinking .eyeSmile{transform:scaleY(.6)}
+.robot.classic.happy .head{animation:nod .3s ease-in-out 4 alternate}
+/* toy robot */
+.robot.toy .toyMouth{transform-origin:top;transform:scaleY(0)}
+.robot.toy.talking .smileLine{opacity:0}
+.robot.toy.talking .toyMouth{animation:mouthTalk .62s ease-in-out infinite}
+.robot.toy.happy .smileLine{opacity:0}
+.robot.toy.happy .toyMouth{transform:scaleY(1)}
+.robot.toy.happy .eye{transform:scaleY(.8)}
+.robot.toy.talking .tball{animation:glow .3s infinite alternate}
+.robot.toy.talking .tball:nth-of-type(2){animation-delay:.1s}
+.robot.toy.talking .tball:nth-of-type(3){animation-delay:.2s}
+.robot.toy .led{animation:led 2.4s steps(1) infinite}
+.robot.toy .led:nth-of-type(2n){animation-delay:1.2s}
+.robot.toy.talking .led{animation-duration:.5s}
+@keyframes led{50%{opacity:.35}}
+.robot.toy .armL{transform-box:view-box;transform-origin:76px 160px;transition:transform .3s}
+.robot.toy .armR{transform-box:view-box;transform-origin:164px 160px;transition:transform .3s}
+.robot.toy.talking .armR{animation:armTalk 1.4s ease-in-out infinite}
+@keyframes armTalk{0%,100%{transform:rotate(0)}50%{transform:rotate(-25deg)}}
+.robot.toy.happy .armL{animation:waveL .4s ease-in-out infinite alternate}
+.robot.toy.happy .armR{animation:waveR .4s ease-in-out infinite alternate}
+@keyframes waveL{from{transform:rotate(60deg)}to{transform:rotate(100deg)}}
+@keyframes waveR{from{transform:rotate(-60deg)}to{transform:rotate(-100deg)}}
+.robot.toy.thinking .head{animation:none;transform:rotate(-6deg)}
+.robot.toy.listening .head{animation:none;transform:rotate(5deg)}
+.robotStage .robot.toy{filter:drop-shadow(0 0 12px rgba(0,229,255,.2))}
+</style>
+</head>
+<body>
+<header>
+  <h1 id="title">คุยกับ AI</h1>
+  <div class="streak" id="streak">🔥 0 วัน</div>
+</header>
+
+<main>
+  <!-- CHAT -->
+  <section class="page active" id="chatPage">
+    <div class="robotStage">
+      <div class="robotSlot"></div>
+      <div class="robotHud"><b>ครูเบน 🤖</b><div class="robotStatus">พร้อมคุยแล้ว</div></div>
+      <div class="speechTip hidden" id="chatTip"></div>
+    </div>
+    <div class="chips" id="scenarioChips"></div>
+    <div id="chatLog"></div>
+    <div class="composer">
+      <button class="round ghost" id="chatMic" title="พูด">🎤</button>
+      <textarea id="chatInput" placeholder="พิมพ์ภาษาอังกฤษ..." rows="1"></textarea>
+      <button class="round" id="chatSend">➤</button>
+    </div>
+  </section>
+
+  <!-- CHECK -->
+  <section class="page" id="checkPage">
+    <div class="card">
+      <label style="margin-top:0">วางประโยคภาษาอังกฤษที่อยากให้ตรวจ</label>
+      <textarea id="checkInput" placeholder="e.g. Yesterday I go to market and buy many shrimp."></textarea>
+      <div class="row" style="margin-top:10px">
+        <button class="btn ghost" id="checkMic">🎤 พูด</button>
+        <button class="btn full" id="checkBtn">ตรวจประโยค</button>
+      </div>
+    </div>
+    <div class="card hidden" id="checkResult"></div>
+    <div class="card">
+      <label style="margin-top:0">หรือพิมพ์ภาษาไทย ให้ AI แปลเป็นอังกฤษ</label>
+      <textarea id="thInput" placeholder="เช่น ขอโทษนะครับ ห้องน้ำอยู่ที่ไหน"></textarea>
+      <button class="btn full" id="thBtn" style="margin-top:10px">แปลเป็นอังกฤษ</button>
+    </div>
+    <div class="card hidden" id="thResult"></div>
+  </section>
+
+  <!-- VOCAB -->
+  <section class="page" id="vocabPage">
+    <div class="stat" style="margin-top:10px">
+      <div><b id="vTotal">0</b><span class="muted">คำทั้งหมด</span></div>
+      <div><b id="vDue">0</b><span class="muted">ถึงรอบทบทวน</span></div>
+      <div><b id="vLearned">0</b><span class="muted">จำได้แล้ว</span></div>
+    </div>
+    <div id="reviewBox" class="hidden">
+      <div class="card flash" id="flash">
+        <div class="w" id="fWord"></div>
+        <div class="muted" id="fHint" style="margin-top:12px">แตะเพื่อดูคำแปล</div>
+        <div class="hidden" id="fBack">
+          <div class="t" id="fTh"></div>
+          <div class="ex" id="fEx"></div>
+        </div>
+      </div>
+      <div class="row" style="margin-bottom:8px">
+        <button class="btn ghost small" id="fSpeak">🔊 ฟังเสียง</button>
+        <span class="muted" id="fLeft" style="margin-left:auto"></span>
+      </div>
+      <div class="grade hidden" id="gradeRow">
+        <button class="btn g-hard" data-g="1">ยังจำไม่ได้</button>
+        <button class="btn g-ok" data-g="3">พอได้</button>
+        <button class="btn g-easy" data-g="5">ง่าย</button>
+      </div>
+    </div>
+    <button class="btn full" id="startReview" style="margin-top:10px">เริ่มทบทวน</button>
+    <div class="card">
+      <label style="margin-top:0">เพิ่มคำศัพท์เอง</label>
+      <div class="row">
+        <input id="newWord" placeholder="คำอังกฤษ เช่น fresh" autocapitalize="off">
+        <button class="btn small" id="addWord">เพิ่ม</button>
+      </div>
+      <div class="muted" style="margin-top:6px">ถ้าไม่ใส่คำแปล AI จะหาคำแปลกับประโยคตัวอย่างให้</div>
+    </div>
+    <div class="card" id="vocabList"></div>
+  </section>
+
+  <!-- SPEAK -->
+  <section class="page" id="speakPage">
+    <div class="robotStage">
+      <div class="robotSlot"></div>
+      <div class="robotHud"><b>ครูเบน 🤖</b><div class="robotStatus">พร้อมคุยแล้ว</div></div>
+    </div>
+    <div class="card">
+      <div class="row" style="justify-content:space-between;margin-bottom:8px">
+        <span class="muted">อ่านประโยคนี้ออกเสียง</span>
+        <button class="btn ghost small" id="newSentence">🎲 ประโยคใหม่</button>
+      </div>
+      <div class="target" id="target"></div>
+      <div class="muted" id="targetTh" style="margin-top:6px"></div>
+      <div class="row" style="margin-top:12px">
+        <button class="btn ghost small" id="playTarget">🔊 ฟังต้นแบบ</button>
+        <button class="btn ghost small" id="playSlow">🐢 ช้าๆ</button>
+      </div>
+    </div>
+    <button class="round bigmic" id="speakMic">🎤</button>
+    <div class="muted" style="text-align:center" id="speakHint">แตะไมค์แล้วพูด</div>
+    <div class="card hidden" id="speakResult">
+      <div class="score" id="speakScore"></div>
+      <div class="muted" style="text-align:center">ระบบได้ยินว่า:</div>
+      <div style="text-align:center;margin-top:4px" id="heard"></div>
+    </div>
+    <div class="card" id="noSpeech" style="display:none">
+      <div class="warnbox">เบราว์เซอร์นี้ฟังเสียงพูดไม่ได้ ให้เปิดใน Safari บน iPhone (iOS 14.5 ขึ้นไป) และอนุญาตให้ใช้ไมโครโฟน</div>
+    </div>
+  </section>
+
+  <!-- SETTINGS -->
+  <section class="page" id="setPage">
+    <div class="card">
+      <label style="margin-top:0">Claude API key</label>
+      <input id="apiKey" type="password" placeholder="sk-ant-..." autocomplete="off" autocapitalize="off">
+      <div class="warnbox" style="margin-top:8px">ขอ key ได้ที่ console.anthropic.com · key จะเก็บไว้ในเครื่องนี้เท่านั้น <b>อย่าใส่ key ลงในไฟล์ที่อัปโหลดขึ้น GitHub</b></div>
+      <label>โมเดล</label>
+      <select id="model">
+        <option value="claude-haiku-5-5">Haiku (เร็ว ประหยัด)</option>
+        <option value="claude-sonnet-5-5">Sonnet (เก่งกว่า แพงกว่า)</option>
+      </select>
+      <label>ระดับภาษาของฉัน</label>
+      <select id="level">
+        <option value="A1">A1 – เริ่มต้น</option>
+        <option value="A2">A2 – พื้นฐาน</option>
+        <option value="B1">B1 – กลาง</option>
+        <option value="B2">B2 – กลางค่อนสูง</option>
+        <option value="C1">C1 – สูง</option>
+      </select>
+      <label>สำเนียงเสียงอ่าน</label>
+      <select id="accent">
+        <option value="en-US">อเมริกัน</option>
+        <option value="en-GB">อังกฤษ</option>
+        <option value="en-AU">ออสเตรเลีย</option>
+      </select>
+      <label>ความเร็วเสียงอ่าน: <span id="rateVal"></span></label>
+      <input id="rate" type="range" min="0.5" max="1.2" step="0.05" style="padding:0">
+      <div class="switch"><span>ให้ครูเบนพูดคำตอบออกเสียงอัตโนมัติ</span><input type="checkbox" id="autoSpeak"></div>
+      <button class="btn full" id="saveSet" style="margin-top:14px">บันทึก</button>
+    </div>
+    <div class="card">
+      <label style="margin-top:0">สำรองข้อมูล (คำศัพท์ แชท สถิติ)</label>
+      <div class="row">
+        <button class="btn ghost small" id="exportBtn">📤 ส่งออก</button>
+        <button class="btn ghost small" id="importBtn">📥 นำเข้า</button>
+        <input type="file" id="importFile" accept="application/json,.json" class="hidden">
+      </div>
+      <label>ล้างประวัติแชท</label>
+      <button class="btn ghost small" id="clearChat">🗑 ล้างแชททุกสถานการณ์</button>
+    </div>
+    <div class="muted" style="text-align:center;padding:10px">ENGAI // v3.0 DIGITAL</div>
+  </section>
+</main>
+
+<nav>
+  <button class="active" data-page="chatPage" data-title="คุยกับ AI"><span class="ic">💬</span>คุย</button>
+  <button data-page="checkPage" data-title="ตรวจประโยค"><span class="ic">✍️</span>ตรวจ</button>
+  <button data-page="vocabPage" data-title="คำศัพท์"><span class="ic">📚</span>ศัพท์</button>
+  <button data-page="speakPage" data-title="ฝึกออกเสียง"><span class="ic">🗣️</span>พูด</button>
+  <button data-page="setPage" data-title="ตั้งค่า"><span class="ic">⚙️</span>ตั้งค่า</button>
+</nav>
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+/* ---------- storage ---------- */
+const KEY = "engai_v1";
+const DEFAULT = {
+  settings:{apiKey:"",model:"claude-haiku-5-5",level:"A2",accent:"en-US",rate:0.9,autoSpeak:true},
+  chats:{}, vocab:[], streak:{count:0,last:""}, scenario:"free"
+};
+let S;
+function load(){
+  try{ S = Object.assign(structuredClone(DEFAULT), JSON.parse(localStorage.getItem(KEY)||"{}")); }
+  catch(e){ S = structuredClone(DEFAULT); }
+  S.settings = Object.assign({}, DEFAULT.settings, S.settings||{});
+}
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){ toast("บันทึกข้อมูลไม่ได้"); } }
+load();
+
+/* ---------- helpers ---------- */
+const $ = id => document.getElementById(id);
+const esc = s => String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function toast(msg){ const t=$("toast"); t.textContent=msg; t.classList.add("show"); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove("show"),2200); }
+const today = () => new Date().toLocaleDateString("sv-SE");
+function bumpStreak(){
+  const d=today(); if(S.streak.last===d) return;
+  const y=new Date(Date.now()-864e5).toLocaleDateString("sv-SE");
+  S.streak.count = (S.streak.last===y) ? S.streak.count+1 : 1;
+  S.streak.last=d; save(); renderStreak();
+}
+function renderStreak(){
+  const y=new Date(Date.now()-864e5).toLocaleDateString("sv-SE");
+  const alive = S.streak.last===today()||S.streak.last===y;
+  $("streak").textContent = "🔥 "+(alive?S.streak.count:0)+" วัน";
+}
+
+/* ---------- robot ---------- */
+const ROBOT_SVG = `<svg class="robot toy" viewBox="0 0 240 240" preserveAspectRatio="xMidYMax meet" aria-label="ครูเบน">
+  <defs>
+    <radialGradient id="rHeadR" cx=".28" cy=".2" r="1"><stop offset="0" stop-color="#8be6ee"/><stop offset=".45" stop-color="#3fb8ca"/><stop offset="1" stop-color="#167488"/></radialGradient>
+    <linearGradient id="rBevel" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".75"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset=".7" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".35"/></linearGradient>
+    <linearGradient id="rScreen" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f0fdfd"/><stop offset=".55" stop-color="#bdeef1"/><stop offset="1" stop-color="#7fd2da"/></linearGradient>
+    <radialGradient id="rEyeG" cx=".38" cy=".32" r=".75"><stop offset="0" stop-color="#4a4e6a"/><stop offset=".6" stop-color="#1a1a28"/><stop offset="1" stop-color="#08080e"/></radialGradient>
+    <radialGradient id="rMetalR" cx=".28" cy=".18" r="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".5" stop-color="#d5dbe1"/><stop offset="1" stop-color="#8794a1"/></radialGradient>
+    <linearGradient id="rPanel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#156d80"/><stop offset=".25" stop-color="#2393a9"/><stop offset="1" stop-color="#36b6ca"/></linearGradient>
+    <linearGradient id="rCylX" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#5f6b78"/><stop offset=".32" stop-color="#eef1f4"/><stop offset=".6" stop-color="#b3bdc7"/><stop offset="1" stop-color="#5f6b78"/></linearGradient>
+    <linearGradient id="rCylRed" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#9a1b1f"/><stop offset=".32" stop-color="#ff8d7e"/><stop offset=".6" stop-color="#e0463d"/><stop offset="1" stop-color="#8f171b"/></linearGradient>
+    <linearGradient id="rRed" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff7d6e"/><stop offset="1" stop-color="#b4262a"/></linearGradient>
+    <radialGradient id="rFoot" cx=".35" cy=".25" r=".9"><stop offset="0" stop-color="#ff9a8c"/><stop offset=".5" stop-color="#e3473e"/><stop offset="1" stop-color="#9b1c20"/></radialGradient>
+    <radialGradient id="rSphere" cx=".33" cy=".3" r=".8"><stop offset="0" stop-color="#ffffff"/><stop offset=".45" stop-color="#b9c3cd"/><stop offset="1" stop-color="#4f5b67"/></radialGradient>
+    <radialGradient id="rBallO" cx=".32" cy=".3" r=".8"><stop offset="0" stop-color="#ffe4bd"/><stop offset=".45" stop-color="#f39a3c"/><stop offset="1" stop-color="#b65a12"/></radialGradient>
+    <radialGradient id="rBallR" cx=".32" cy=".3" r=".8"><stop offset="0" stop-color="#ffc2ba"/><stop offset=".45" stop-color="#e5463d"/><stop offset="1" stop-color="#951a19"/></radialGradient>
+    <radialGradient id="rBallY" cx=".32" cy=".3" r=".8"><stop offset="0" stop-color="#fff6cf"/><stop offset=".45" stop-color="#f3c63f"/><stop offset="1" stop-color="#b48712"/></radialGradient>
+    <radialGradient id="rDomeO" cx=".35" cy=".3"><stop offset="0" stop-color="#ffd9a8"/><stop offset=".6" stop-color="#f5922f"/><stop offset="1" stop-color="#b8601a"/></radialGradient>
+    <radialGradient id="rDomeY" cx=".35" cy=".3"><stop offset="0" stop-color="#fff3c0"/><stop offset=".6" stop-color="#f4cb3e"/><stop offset="1" stop-color="#b28a14"/></radialGradient>
+    <radialGradient id="rDomeG" cx=".35" cy=".3"><stop offset="0" stop-color="#d4ffd9"/><stop offset=".6" stop-color="#4fcb62"/><stop offset="1" stop-color="#23863a"/></radialGradient>
+    <linearGradient id="rHeart" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff9aa8"/><stop offset="1" stop-color="#d63050"/></linearGradient>
+    <filter id="rGlow" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="2.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    <filter id="rSoft" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="3"/></filter>
+    <filter id="rBlur1" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="1.6"/></filter>
+    <filter id="rDrop" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="2" dy="4" stdDeviation="3" flood-color="#000" flood-opacity=".4"/></filter>
+    <clipPath id="rScr"><rect x="70" y="50" width="100" height="78" rx="16"/></clipPath>
+    <clipPath id="rPan"><rect x="90" y="157" width="60" height="46" rx="8"/></clipPath>
+  </defs>
+  <!-- ground -->
+  <ellipse cx="122" cy="236" rx="70" ry="7" fill="#000" opacity=".5" filter="url(#rSoft)"/>
+  <ellipse cx="120" cy="237" rx="44" ry="3" fill="#00e5ff" opacity=".25" filter="url(#rSoft)"/>
+  <!-- legs -->
+  <rect x="96" y="210" width="14" height="18" rx="3" fill="url(#rCylX)"/>
+  <rect x="130" y="210" width="14" height="18" rx="3" fill="url(#rCylX)"/>
+  <path d="M96 216 H110 M96 221 H110 M130 216 H144 M130 221 H144" stroke="#5f6b78" stroke-width="1.5" opacity=".7"/>
+  <rect x="88" y="227" width="32" height="13" rx="6.5" fill="#7d1418"/>
+  <rect x="124" y="227" width="32" height="13" rx="6.5" fill="#7d1418"/>
+  <rect x="86" y="223" width="32" height="13" rx="6.5" fill="url(#rFoot)"/>
+  <rect x="122" y="223" width="32" height="13" rx="6.5" fill="url(#rFoot)"/>
+  <path d="M92 226 H106 M128 226 H142" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".55"/>
+  <!-- arms -->
+  <g class="armL" filter="url(#rDrop)">
+    <rect x="58" y="158" width="14" height="36" rx="7" fill="url(#rCylRed)" transform="rotate(18 65 176)"/>
+    <path d="M50 200 a9 9 0 1 1 14 4" fill="none" stroke="url(#rRed)" stroke-width="7" stroke-linecap="round"/>
+    <path d="M48.5 197 a7 7 0 0 1 6 -7" fill="none" stroke="#ffb3a8" stroke-width="2" stroke-linecap="round" opacity=".8"/>
+    <circle cx="76" cy="160" r="8.5" fill="url(#rSphere)"/>
+  </g>
+  <g class="armR" filter="url(#rDrop)">
+    <rect x="168" y="158" width="14" height="36" rx="7" fill="url(#rCylRed)" transform="rotate(-18 175 176)"/>
+    <path d="M190 200 a9 9 0 1 0 -14 4" fill="none" stroke="url(#rRed)" stroke-width="7" stroke-linecap="round"/>
+    <path d="M181 191 a7 7 0 0 1 7 3" fill="none" stroke="#ffb3a8" stroke-width="2" stroke-linecap="round" opacity=".8"/>
+    <circle cx="164" cy="160" r="8.5" fill="url(#rSphere)"/>
+  </g>
+  <!-- body -->
+  <rect x="84" y="151" width="84" height="70" rx="12" fill="#5c6875"/>
+  <rect x="78" y="146" width="84" height="70" rx="12" fill="url(#rMetalR)"/>
+  <rect x="79.5" y="147.5" width="81" height="67" rx="11" fill="none" stroke="url(#rBevel)" stroke-width="2.5"/>
+  <rect x="90" y="157" width="60" height="46" rx="8" fill="url(#rPanel)"/>
+  <g clip-path="url(#rPan)"><rect x="90" y="157" width="60" height="46" rx="8" fill="none" stroke="#062f38" stroke-width="7" opacity=".45" filter="url(#rBlur1)"/></g>
+  <rect x="90" y="157" width="60" height="46" rx="8" fill="none" stroke="#e9f2f6" stroke-width="1.5" opacity=".7"/>
+  <circle class="led" cx="102" cy="170" r="5.5" fill="url(#rDomeO)"/>
+  <circle class="led" cx="115" cy="170" r="5.5" fill="url(#rDomeY)"/>
+  <circle class="led" cx="128" cy="170" r="5.5" fill="url(#rDomeG)"/>
+  <path class="led" d="M141 174 c-6 -4.5 -7 -8 -3.5 -10 c2.2 -1.2 3.5 0 3.5 1.2 c0 -1.2 1.3 -2.4 3.5 -1.2 c3.5 2 2.5 5.5 -3.5 10 z" fill="url(#rHeart)"/>
+  <g fill="#fff" opacity=".85"><circle cx="100.3" cy="168" r="1.6"/><circle cx="113.3" cy="168" r="1.6"/><circle cx="126.3" cy="168" r="1.6"/><circle cx="139" cy="166.6" r="1.1"/></g>
+  <rect class="led" x="96" y="185" width="10" height="6" rx="2" fill="#ff8fb0"/>
+  <rect class="led" x="110" y="185" width="10" height="6" rx="2" fill="#7fd0ff"/>
+  <rect class="led" x="124" y="185" width="10" height="6" rx="2" fill="#5fd36e"/>
+  <rect class="led" x="138" y="185" width="6" height="6" rx="2" fill="#f6d04a"/>
+  <path d="M97 186 h8 M111 186 h8 M125 186 h8" stroke="#fff" stroke-width="1" opacity=".6"/>
+  <circle cx="85" cy="208" r="2.5" fill="url(#rSphere)"/><circle cx="155" cy="208" r="2.5" fill="url(#rSphere)"/>
+  <circle cx="85" cy="153" r="2.5" fill="url(#rSphere)"/><circle cx="155" cy="153" r="2.5" fill="url(#rSphere)"/>
+  <!-- neck -->
+  <rect x="106" y="134" width="28" height="15" rx="3" fill="url(#rCylX)"/>
+  <path d="M106 139 H134 M106 144 H134" stroke="#5f6b78" stroke-width="1.5" opacity=".6"/>
+  <ellipse cx="122" cy="150" rx="46" ry="5" fill="#000" opacity=".28" filter="url(#rSoft)"/>
+  <!-- head -->
+  <g class="head">
+    <line x1="94" y1="40" x2="84" y2="20" stroke="url(#rCylX)" stroke-width="5" stroke-linecap="round"/>
+    <line x1="120" y1="38" x2="120" y2="14" stroke="url(#rCylX)" stroke-width="5" stroke-linecap="round"/>
+    <line x1="146" y1="40" x2="156" y2="20" stroke="url(#rCylX)" stroke-width="5" stroke-linecap="round"/>
+    <ellipse cx="94" cy="40" rx="6" ry="2.5" fill="#5f6b78"/><ellipse cx="120" cy="37" rx="6" ry="2.5" fill="#5f6b78"/><ellipse cx="146" cy="40" rx="6" ry="2.5" fill="#5f6b78"/>
+    <circle class="tball" cx="84" cy="17" r="8.5" fill="url(#rBallO)"/>
+    <circle class="tball" cx="120" cy="11" r="9.5" fill="url(#rBallR)"/>
+    <circle class="tball" cx="156" cy="17" r="8.5" fill="url(#rBallY)"/>
+    <g fill="#fff" opacity=".9"><ellipse cx="81" cy="13.5" rx="2.6" ry="1.8"/><ellipse cx="116.5" cy="7" rx="3" ry="2"/><ellipse cx="153" cy="13.5" rx="2.6" ry="1.8"/></g>
+    <rect x="46" y="74" width="18" height="40" rx="7" fill="#7d1418"/>
+    <rect x="42" y="72" width="18" height="40" rx="7" fill="url(#rCylRed)"/>
+    <rect x="184" y="74" width="18" height="40" rx="7" fill="#7d1418"/>
+    <rect x="180" y="72" width="18" height="40" rx="7" fill="url(#rCylRed)"/>
+    <circle cx="51" cy="92" r="4.5" fill="url(#rSphere)"/><circle cx="189" cy="92" r="4.5" fill="url(#rSphere)"/>
+    <rect x="62" y="40" width="128" height="106" rx="22" fill="#0e5664"/>
+    <rect x="56" y="34" width="128" height="106" rx="22" fill="url(#rHeadR)"/>
+    <rect x="57.5" y="35.5" width="125" height="103" rx="20.5" fill="none" stroke="url(#rBevel)" stroke-width="3"/>
+    <ellipse cx="92" cy="42" rx="26" ry="4" fill="#fff" opacity=".55" filter="url(#rBlur1)"/>
+    <g fill="url(#rSphere)"><circle cx="64" cy="130" r="3"/><circle cx="176" cy="130" r="3"/><circle cx="64" cy="44" r="3"/><circle cx="176" cy="44" r="3"/></g>
+    <rect x="68" y="48" width="104" height="82" rx="18" fill="#0f5f70" opacity=".8"/>
+    <rect x="70" y="50" width="100" height="78" rx="16" fill="url(#rScreen)"/>
+    <g clip-path="url(#rScr)">
+      <rect x="70" y="50" width="100" height="78" rx="16" fill="none" stroke="#0b4c59" stroke-width="9" opacity=".4" filter="url(#rBlur1)"/>
+      <path d="M70 50 H130 C112 60 96 78 88 128 H70 Z" fill="#fff" opacity=".28"/>
+      <ellipse cx="120" cy="128" rx="44" ry="6" fill="#4cc6d6" opacity=".25" filter="url(#rBlur1)"/>
+    </g>
+    <g class="eye"><ellipse cx="100" cy="86" rx="12" ry="13.5" fill="url(#rEyeG)"/><path d="M90 92 Q100 102 110 92" stroke="#7fe3ef" stroke-width="1.6" fill="none" opacity=".55"/><circle class="pupil" cx="104" cy="80.5" r="4.6" fill="#fff"/><circle cx="96" cy="92" r="2" fill="#fff" opacity=".9"/></g>
+    <g class="eye"><ellipse cx="140" cy="86" rx="12" ry="13.5" fill="url(#rEyeG)"/><path d="M130 92 Q140 102 150 92" stroke="#7fe3ef" stroke-width="1.6" fill="none" opacity=".55"/><circle class="pupil" cx="144" cy="80.5" r="4.6" fill="#fff"/><circle cx="136" cy="92" r="2" fill="#fff" opacity=".9"/></g>
+    <ellipse cx="84" cy="106" rx="10" ry="6" fill="#ff7fa6" opacity=".6" filter="url(#rBlur1)"/>
+    <ellipse cx="156" cy="106" rx="10" ry="6" fill="#ff7fa6" opacity=".6" filter="url(#rBlur1)"/>
+    <path class="smileLine" d="M111 104 Q120 113 129 104" stroke="#1b1b26" stroke-width="3.2" stroke-linecap="round" fill="none"/>
+    <g class="toyMouth"><path d="M110 103 Q120 104 130 103 Q129 117 120 117 Q111 117 110 103 Z" fill="#1b1b26"/><ellipse cx="120" cy="113.5" rx="5" ry="2.5" fill="#ff7b93"/></g>
+  </g>
+</svg>`;
+const SCENE_SVG = `<svg viewBox="0 0 400 260" preserveAspectRatio="xMidYMax slice">
+  <defs>
+    <radialGradient id="rBack" cx=".5" cy=".55" r=".7"><stop offset="0" stop-color="#16344d"/><stop offset=".6" stop-color="#0a1424"/><stop offset="1" stop-color="#05070f"/></radialGradient>
+    <pattern id="rHex" width="28" height="48.5" patternUnits="userSpaceOnUse"><path d="M14 0 L28 8 L28 24.25 L14 32.25 L0 24.25 L0 8 Z M14 32.25 V48.5" fill="none" stroke="#00e5ff" stroke-opacity=".12" stroke-width="1"/></pattern>
+    <radialGradient id="rHalo"><stop offset="0" stop-color="#00e5ff" stop-opacity=".35"/><stop offset="1" stop-color="#00e5ff" stop-opacity="0"/></radialGradient>
+  </defs>
+  <rect width="400" height="260" fill="url(#rBack)"/>
+  <rect width="400" height="260" fill="url(#rHex)"/>
+  <ellipse cx="200" cy="120" rx="130" ry="110" fill="url(#rHalo)"/>
+  <g class="clouds" fill="none" stroke="#00e5ff" stroke-opacity=".35">
+    <circle cx="200" cy="118" r="98" stroke-dasharray="4 8"/>
+    <path d="M60 40 h40 l10 10 h30 M340 60 h-40 l-10 10 h-24 M40 200 h30 l8 -8 h24 M360 210 h-36 l-8 -8 h-20"/>
+  </g>
+  <g class="floor">
+    <path d="M-40 260 L150 190 L250 190 L440 260 Z" fill="#00e5ff" opacity=".06"/>
+    <g stroke="#00e5ff" stroke-opacity=".28" stroke-width="1">
+      <path d="M150 190 L-40 260 M175 190 L80 260 M200 190 L200 260 M225 190 L320 260 M250 190 L440 260"/>
+      <path d="M140 194 H260 M118 202 H282 M88 213 H312 M46 228 H354 M0 246 H400"/>
+    </g>
+    <ellipse cx="200" cy="200" rx="90" ry="10" fill="#00e5ff" opacity=".12"/>
+  </g>
+</svg>`;
+document.querySelectorAll(".robotStage").forEach((st,n)=>{ const d=document.createElement("div"); d.className="stageBg"; d.innerHTML=SCENE_SVG.replace(/id="r/g,`id="rs${n}`).replace(/url\(#r/g,`url(#rs${n}`); st.prepend(d); });
+document.querySelectorAll(".robotSlot").forEach((s,n)=>s.innerHTML=ROBOT_SVG.replace(/id="r/g,`id="r${n}`).replace(/url\(#r/g,`url(#r${n}`));
+const ROBOT_TEXT={idle:"พร้อมคุยแล้ว",talking:"กำลังพูด... 🔊",thinking:"กำลังคิด... 💭",listening:"กำลังฟังคุณ... 🎤",happy:"เก่งมาก! 😄"};
+let robotTimer=null;
+function setRobot(state){
+  document.querySelectorAll(".robot").forEach(r=>{ r.classList.remove("talking","thinking","listening","happy"); if(state!=="idle") r.classList.add(state); });
+  document.querySelectorAll(".robotStatus").forEach(s=>s.textContent=ROBOT_TEXT[state]||"");
+  if(state!=="talking") $("chatTip").classList.add("hidden");
+  clearTimeout(robotTimer);
+  if(state==="happy") robotTimer=setTimeout(()=>setRobot("idle"),2500);
+}
+
+/* ---------- speech ---------- */
+let voices=[];
+function loadVoices(){ voices = speechSynthesis.getVoices(); }
+if("speechSynthesis" in window){ loadVoices(); speechSynthesis.onvoiceschanged=loadVoices; }
+const MALE = ["daniel","aaron","alex","fred","arthur","rishi","gordon","oliver","tom","evan","nathan","reed","eddy","rocko","ralph","lee","male","guy","david","mark","james","george"];
+function pickVoice(){
+  const acc=S.settings.accent, en=voices.filter(v=>v.lang.replace("_","-").startsWith("en"));
+  const isMale=v=>MALE.some(n=>v.name.toLowerCase().includes(n));
+  return en.find(v=>v.lang.replace("_","-")===acc&&isMale(v)) || en.find(isMale)
+      || en.find(v=>v.lang.replace("_","-")===acc) || en[0] || null;
+}
+let speakWatch=null;
+function speak(text, rate){
+  if(!("speechSynthesis" in window)) return toast("อุปกรณ์นี้อ่านออกเสียงไม่ได้");
+  speechSynthesis.cancel(); clearInterval(speakWatch);
+  const u=new SpeechSynthesisUtterance(text);
+  u.lang=S.settings.accent; u.rate=rate||S.settings.rate;
+  const v=pickVoice(); if(v){ u.voice=v; u.lang=v.lang; }
+  if(!v||!MALE.some(n=>v.name.toLowerCase().includes(n))) u.pitch=0.8; // ทำให้เสียงทุ้มขึ้นถ้าไม่มีเสียงผู้ชาย
+  const stop=()=>{ clearInterval(speakWatch); setRobot("idle"); };
+  u.onend=stop; u.onerror=stop;
+  setRobot("talking");
+  const tip=$("chatTip"); tip.textContent=text; tip.classList.remove("hidden");
+  speechSynthesis.speak(u);
+  // กันกรณี iOS ไม่ส่ง onend
+  setTimeout(()=>{ speakWatch=setInterval(()=>{ if(!speechSynthesis.speaking) stop(); },400); },800);
+}
+function unlockSpeech(){ // iOS ต้องเริ่มเสียงจากการแตะของผู้ใช้
+  if("speechSynthesis" in window && !speechSynthesis.speaking){ const u=new SpeechSynthesisUtterance(" "); u.volume=0; speechSynthesis.speak(u); }
+}
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+let activeRec=null;
+function listen(btn, onText, onEnd){
+  if(!SR){ toast("เบราว์เซอร์นี้ฟังเสียงไม่ได้ ลองพิมพ์แทน"); return; }
+  if(activeRec){ activeRec.stop(); return; }
+  speechSynthesis && speechSynthesis.cancel();
+  const r=new SR(); r.lang=S.settings.accent; r.interimResults=true; r.continuous=false; r.maxAlternatives=1;
+  let finalText="";
+  r.onresult=e=>{ let t=""; for(const res of e.results) t+=res[0].transcript; finalText=t; onText(t,false); };
+  r.onerror=e=>{ if(e.error==="not-allowed") toast("กรุณาอนุญาตให้ใช้ไมโครโฟน"); else if(e.error!=="aborted"&&e.error!=="no-speech") toast("ฟังเสียงไม่สำเร็จ: "+e.error); };
+  r.onend=()=>{ btn.classList.remove("rec"); activeRec=null; setRobot("idle"); onEnd&&onEnd(finalText); };
+  try{ r.start(); activeRec=r; btn.classList.add("rec"); setRobot("listening"); }catch(e){ toast("เริ่มไมค์ไม่ได้"); }
+}
+
+/* ---------- Claude API ---------- */
+async function claude(system, messages, maxTokens=700){
+  const key=S.settings.apiKey.trim();
+  if(!key){ go("setPage"); toast("ใส่ API key ก่อนนะ"); throw new Error("nokey"); }
+  let res;
+  try{
+    res = await fetch("https://api.anthropic.com/v1/messages",{
+      method:"POST",
+      headers:{"content-type":"application/json","x-api-key":key,"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"},
+      body:JSON.stringify({model:S.settings.model,max_tokens:maxTokens,system,messages})
+    });
+  }catch(e){ toast("ต่ออินเทอร์เน็ตไม่ได้"); throw e; }
+  if(!res.ok){
+    const m = res.status===401?"API key ไม่ถูกต้อง": res.status===429?"ใช้งานถี่เกินไป รอสักครู่":
+              (res.status===529||res.status>=500)?"เซิร์ฟเวอร์ AI ไม่ว่าง ลองใหม่":
+              res.status===400?"คำขอผิดพลาด (เช็คชื่อโมเดล/เครดิต)":"ผิดพลาด "+res.status;
+    toast(m); throw new Error(m);
+  }
+  const data=await res.json();
+  return (data.content||[]).filter(b=>b.type==="text").map(b=>b.text).join("");
+}
+function parseJSON(text){
+  try{ return JSON.parse(text); }catch(e){}
+  const m=text.match(/\{[\s\S]*\}/);
+  if(m){ try{ return JSON.parse(m[0]); }catch(e){} }
+  return null;
+}
+
+/* ---------- navigation ---------- */
+function go(id){
+  document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id===id));
+  document.querySelectorAll("nav button").forEach(b=>{
+    const on=b.dataset.page===id; b.classList.toggle("active",on); if(on) $("title").textContent=b.dataset.title;
+  });
+  if(id==="vocabPage") renderVocab();
+  if(id==="chatPage") scrollChat();
+}
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>go(b.dataset.page));
+
+/* ---------- CHAT ---------- */
+const SCENARIOS = [
+  {id:"free", label:"💬 คุยทั่วไป", role:"a friendly English conversation partner. Chat about daily life, hobbies, and anything the learner brings up.", start:"Hi! How's your day going?"},
+  {id:"food", label:"🍜 สั่งอาหาร", role:"a waiter at a restaurant in London. The learner is the customer ordering food.", start:"Good evening! Welcome. Have you had a chance to look at the menu?"},
+  {id:"travel", label:"✈️ เที่ยว/สนามบิน", role:"an airport check-in agent, then a hotel receptionist if the learner moves on. The learner is a traveller.", start:"Hello! Can I see your passport, please? Where are you flying today?"},
+  {id:"shop", label:"🛍️ ขายของ", role:"a foreign customer asking about products, prices, freshness and delivery. The learner is the seller and should practise selling politely.", start:"Hi there! What do you have today? Is it fresh?"},
+  {id:"job", label:"💼 สัมภาษณ์งาน", role:"a job interviewer. Ask common interview questions one at a time.", start:"Thanks for coming in today. Could you tell me a little about yourself?"},
+  {id:"doctor", label:"🏥 หาหมอ", role:"a doctor at a clinic. The learner describes symptoms.", start:"Hello, please have a seat. What seems to be the problem today?"},
+  {id:"directions", label:"🗺️ ถามทาง", role:"a local person on the street. The learner is asking for directions.", start:"Oh, hi! You look a bit lost. Can I help you?"}
+];
+function chatOf(id){ if(!S.chats[id]){ const sc=SCENARIOS.find(s=>s.id===id); S.chats[id]=[{role:"assistant",text:sc.start,fixes:[],words:[]}]; } return S.chats[id]; }
+function renderChips(){
+  $("scenarioChips").innerHTML = SCENARIOS.map(s=>`<button class="chip ${s.id===S.scenario?"active":""}" data-id="${s.id}">${s.label}</button>`).join("");
+  $("scenarioChips").querySelectorAll(".chip").forEach(c=>c.onclick=()=>{ S.scenario=c.dataset.id; save(); renderChips(); renderChat(); });
+}
+function vocabHas(w){ return S.vocab.some(v=>v.word.toLowerCase()===String(w).toLowerCase()); }
+function renderChat(){
+  const log=chatOf(S.scenario);
+  $("chatLog").innerHTML = log.map((m,i)=>{
+    if(m.role==="user"){
+      const fix = (m.fixes||[]).length ? `<div class="fix">🔧 ${m.fixes.map(f=>`<s>${esc(f.wrong)}</s> → <b>${esc(f.right)}</b><br><span class="muted">${esc(f.why_th)}</span>`).join("<hr style='border:0;border-top:1px solid var(--line)'>")}</div>`
+        : (m.checked ? `<div class="tools"><span class="muted" style="font-size:12px">✅ ถูกต้อง</span></div>` : "");
+      return `<div class="msg me"><div class="bubble">${esc(m.text)}</div>${fix}</div>`;
+    }
+    const words=(m.words||[]).length?`<div class="words">${m.words.map((w,j)=>`<button data-i="${i}" data-j="${j}" class="${vocabHas(w.word)?"added":""}">${vocabHas(w.word)?"✓ ":"+ "}${esc(w.word)} · ${esc(w.th)}</button>`).join("")}</div>`:"";
+    return `<div class="msg ai"><div class="bubble">${esc(m.text)}</div>
+      <div class="tools"><button data-say="${i}">🔊 ฟัง</button><button data-tr="${i}">🇹🇭 แปล</button></div>
+      ${m.th?`<div class="fix" style="background:var(--accent-soft)">${esc(m.th)}</div>`:""}${words}</div>`;
+  }).join("") + (chatBusy?`<div class="typing">AI กำลังพิมพ์...</div>`:"");
+  $("chatLog").querySelectorAll("[data-say]").forEach(b=>b.onclick=()=>speak(log[b.dataset.say].text));
+  $("chatLog").querySelectorAll("[data-tr]").forEach(b=>b.onclick=()=>translateMsg(+b.dataset.tr));
+  $("chatLog").querySelectorAll(".words button").forEach(b=>b.onclick=()=>{
+    const w=log[b.dataset.i].words[b.dataset.j]; if(vocabHas(w.word)) return;
+    addVocab(w.word,w.th,w.example); renderChat();
+  });
+  scrollChat();
+}
+function scrollChat(){ const l=$("chatLog"); requestAnimationFrame(()=>l.scrollTop=l.scrollHeight); }
+let chatBusy=false;
+async function translateMsg(i){
+  const m=chatOf(S.scenario)[i]; if(m.th){ m.th=""; save(); return renderChat(); }
+  try{
+    m.th = await claude("Translate the user's English text into natural Thai. Output only the Thai translation.",[{role:"user",content:m.text}],300);
+    save(); renderChat();
+  }catch(e){}
+}
+async function sendChat(){
+  const text=$("chatInput").value.trim(); if(!text||chatBusy) return;
+  const sc=SCENARIOS.find(s=>s.id===S.scenario), log=chatOf(S.scenario);
+  const userMsg={role:"user",text,fixes:[]}; log.push(userMsg);
+  $("chatInput").value=""; autoGrow(); chatBusy=true; renderChat(); save();
+  if(S.settings.autoSpeak) unlockSpeech();
+  setRobot("thinking");
+  const lvl=S.settings.level;
+  const system=`You are an English tutor role-playing as ${sc.role}
+The learner is a Thai speaker at CEFR level ${lvl}. Use vocabulary and grammar suitable for ${lvl}.
+Keep "reply" short (1-3 sentences), stay in character, and usually end with a question so the learner keeps talking.
+Check ONLY the learner's latest message for grammar, word choice or unnatural phrasing. Ignore capitalisation and missing final punctuation. If the learner wrote Thai, put the English version in "right" and explain in Thai.
+Pick 0-3 useful words or phrases from YOUR reply that a ${lvl} learner may not know.
+Respond with ONLY this JSON, no markdown:
+{"reply":"...","corrections":[{"wrong":"exact wrong part","right":"corrected","why_th":"short Thai explanation"}],"new_words":[{"word":"...","th":"Thai meaning","example":"short example sentence"}]}`;
+  const msgs=log.slice(-20).map(m=>({role:m.role,content:m.text}));
+  while(msgs.length&&msgs[0].role!=="user") msgs.shift();
+  try{
+    const out=await claude(system,msgs,800);
+    const j=parseJSON(out);
+    userMsg.fixes = (j&&Array.isArray(j.corrections))?j.corrections.filter(f=>f&&f.right):[];
+    userMsg.checked = true;
+    const reply=(j&&j.reply)||out;
+    log.push({role:"assistant",text:reply,words:(j&&Array.isArray(j.new_words))?j.new_words.filter(w=>w&&w.word):[]});
+    bumpStreak();
+    if(S.settings.autoSpeak) speak(reply); else setRobot(userMsg.fixes.length?"idle":"happy");
+  }catch(e){
+    setRobot("idle");
+    if(e.message!=="nokey") log.push({role:"assistant",text:"(ส่งไม่สำเร็จ แตะส่งใหม่อีกครั้งได้)",words:[]});
+    log.splice(log.indexOf(userMsg),1); $("chatInput").value=text;
+  }
+  chatBusy=false; save(); renderChat();
+}
+function autoGrow(){ const t=$("chatInput"); t.style.height="44px"; t.style.height=Math.min(t.scrollHeight,120)+"px"; }
+$("chatInput").addEventListener("input",autoGrow);
+$("chatSend").onclick=sendChat;
+$("chatMic").onclick=()=>listen($("chatMic"),t=>{ $("chatInput").value=t; autoGrow(); });
+
+/* ---------- CHECK ---------- */
+$("checkMic").onclick=()=>listen($("checkMic"),t=>$("checkInput").value=t);
+$("checkBtn").onclick=async()=>{
+  const text=$("checkInput").value.trim(); if(!text) return;
+  const btn=$("checkBtn"); btn.disabled=true; btn.textContent="กำลังตรวจ...";
+  const system=`You are an English teacher for a Thai learner (CEFR ${S.settings.level}). Check the text.
+Respond with ONLY JSON: {"correct":true/false,"corrected":"minimal-change corrected version","natural":"how a native speaker would naturally say it","points":[{"wrong":"...","right":"...","why_th":"Thai explanation"}],"tip_th":"one short Thai tip"}`;
+  try{
+    const j=parseJSON(await claude(system,[{role:"user",content:text}],700));
+    const r=$("checkResult"); r.classList.remove("hidden");
+    if(!j){ r.innerHTML="อ่านผลไม่ได้ ลองใหม่อีกครั้ง"; }
+    else r.innerHTML=`<div class="result">
+      ${j.correct?`<div style="color:var(--good);font-weight:700">✅ ถูกต้องแล้ว!</div>`:`<div class="muted">ฉบับแก้:</div><div class="corr">${esc(j.corrected)}</div>`}
+      <div class="muted" style="margin-top:8px">แบบเจ้าของภาษาพูด:</div><div style="font-weight:600">${esc(j.natural)}</div>
+      <div class="tools"><button id="sayNat">🔊 ฟัง</button></div>
+      ${(j.points||[]).map(p=>`<div class="fix"><s>${esc(p.wrong)}</s> → <b>${esc(p.right)}</b><br>${esc(p.why_th)}</div>`).join("")}
+      ${j.tip_th?`<div class="warnbox" style="margin-top:8px">💡 ${esc(j.tip_th)}</div>`:""}</div>`;
+    const s=$("sayNat"); if(s) s.onclick=()=>speak(j.natural);
+    bumpStreak();
+  }catch(e){}
+  btn.disabled=false; btn.textContent="ตรวจประโยค";
+};
+$("thBtn").onclick=async()=>{
+  const text=$("thInput").value.trim(); if(!text) return;
+  const btn=$("thBtn"); btn.disabled=true; btn.textContent="กำลังแปล...";
+  const system=`Translate the Thai text into English for a learner at CEFR ${S.settings.level}.
+Respond with ONLY JSON: {"simple":"simple everyday version","polite":"more polite/formal version","note_th":"short Thai note on key words or grammar"}`;
+  try{
+    const j=parseJSON(await claude(system,[{role:"user",content:text}],500));
+    const r=$("thResult"); r.classList.remove("hidden");
+    if(!j){ r.innerHTML="อ่านผลไม่ได้ ลองใหม่อีกครั้ง"; }
+    else r.innerHTML=`<div class="result">
+      <div class="muted">แบบทั่วไป</div><div class="corr">${esc(j.simple)}</div><div class="tools"><button id="saySimple">🔊</button></div>
+      <div class="muted" style="margin-top:8px">แบบสุภาพ</div><div style="font-weight:600">${esc(j.polite)}</div><div class="tools"><button id="sayPolite">🔊</button></div>
+      ${j.note_th?`<div class="warnbox" style="margin-top:8px">💡 ${esc(j.note_th)}</div>`:""}</div>`;
+    $("saySimple").onclick=()=>speak(j.simple); $("sayPolite").onclick=()=>speak(j.polite);
+    bumpStreak();
+  }catch(e){}
+  btn.disabled=false; btn.textContent="แปลเป็นอังกฤษ";
+};
+
+/* ---------- VOCAB (SM-2 lite) ---------- */
+function addVocab(word,th,example){
+  if(vocabHas(word)) return toast("มีคำนี้แล้ว");
+  S.vocab.unshift({word:String(word).trim(),th:th||"",example:example||"",ease:2.5,interval:0,reps:0,due:Date.now()});
+  save(); toast("เพิ่ม \""+word+"\" แล้ว");
+}
+$("addWord").onclick=async()=>{
+  const w=$("newWord").value.trim(); if(!w) return;
+  if(vocabHas(w)) return toast("มีคำนี้แล้ว");
+  const btn=$("addWord"); btn.disabled=true;
+  let th="",ex="";
+  if(S.settings.apiKey){
+    try{
+      const j=parseJSON(await claude(`Give the Thai meaning and one short simple example sentence (CEFR ${S.settings.level}) for the English word or phrase. Respond with ONLY JSON: {"th":"...","example":"..."}`,[{role:"user",content:w}],200));
+      if(j){ th=j.th||""; ex=j.example||""; }
+    }catch(e){}
+  }
+  addVocab(w,th,ex); $("newWord").value=""; btn.disabled=false; renderVocab();
+};
+function dueList(){ const now=Date.now(); return S.vocab.filter(v=>v.due<=now); }
+function renderVocab(){
+  $("vTotal").textContent=S.vocab.length;
+  $("vDue").textContent=dueList().length;
+  $("vLearned").textContent=S.vocab.filter(v=>v.interval>=21).length;
+  $("startReview").textContent = dueList().length?`เริ่มทบทวน (${dueList().length} คำ)`:"วันนี้ทบทวนครบแล้ว 🎉";
+  $("startReview").disabled = !dueList().length;
+  $("vocabList").innerHTML = S.vocab.length ? S.vocab.map((v,i)=>`<div class="vitem">
+      <div><b>${esc(v.word)}</b> <span class="muted">· ${esc(v.th||"-")}</span>${v.example?`<div class="muted" style="font-size:13px">${esc(v.example)}</div>`:""}</div>
+      <div class="row"><button class="del" data-say="${i}">🔊</button><button class="del" data-del="${i}">✕</button></div></div>`).join("")
+    : `<div class="muted">ยังไม่มีคำศัพท์ — แตะคำที่ AI แนะนำในแชท หรือเพิ่มเองด้านบน</div>`;
+  $("vocabList").querySelectorAll("[data-say]").forEach(b=>b.onclick=()=>speak(S.vocab[b.dataset.say].word));
+  $("vocabList").querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{ if(confirmDel(S.vocab[b.dataset.del].word)){ S.vocab.splice(b.dataset.del,1); save(); renderVocab(); } });
+}
+function confirmDel(w){ return window.confirm("ลบคำ \""+w+"\" ?"); }
+let queue=[], cur=null;
+$("startReview").onclick=()=>{ queue=dueList().sort(()=>Math.random()-.5); $("reviewBox").classList.remove("hidden"); $("startReview").classList.add("hidden"); nextCard(); };
+function nextCard(){
+  cur=queue.shift();
+  if(!cur){ $("reviewBox").classList.add("hidden"); $("startReview").classList.remove("hidden"); toast("ทบทวนเสร็จแล้ว เก่งมาก!"); bumpStreak(); renderVocab(); return; }
+  $("fWord").textContent=cur.word; $("fTh").textContent=cur.th||"(ไม่มีคำแปล)"; $("fEx").textContent=cur.example||"";
+  $("fBack").classList.add("hidden"); $("fHint").classList.remove("hidden"); $("gradeRow").classList.add("hidden");
+  $("fLeft").textContent="เหลือ "+(queue.length+1)+" คำ";
+  speak(cur.word);
+}
+$("flash").onclick=()=>{ $("fBack").classList.remove("hidden"); $("fHint").classList.add("hidden"); $("gradeRow").classList.remove("hidden"); };
+$("fSpeak").onclick=()=>cur&&speak(cur.example&&!$("fBack").classList.contains("hidden")?cur.example:cur.word);
+$("gradeRow").querySelectorAll("button").forEach(b=>b.onclick=()=>{
+  const q=+b.dataset.g, v=cur;
+  if(q<3){ v.reps=0; v.interval=0; v.due=Date.now()+10*60*1000; queue.push(v); }
+  else{
+    v.reps++; v.interval = v.reps===1?1: v.reps===2?3: Math.round(v.interval*v.ease);
+    if(q===5) v.interval=Math.round(v.interval*1.3)||1;
+    v.due=Date.now()+v.interval*864e5;
+  }
+  v.ease=Math.max(1.3, v.ease+0.1-(5-q)*(0.08+(5-q)*0.02));
+  save(); nextCard();
+});
+
+/* ---------- SPEAK ---------- */
+const SENTENCES = {
+  A1:[["Hello, my name is Tom.","สวัสดี ฉันชื่อทอม"],["I would like a glass of water.","ขอน้ำหนึ่งแก้ว"],["How much is this?","อันนี้ราคาเท่าไหร่"],["Where is the bathroom?","ห้องน้ำอยู่ที่ไหน"],["I live in Thailand.","ฉันอาศัยอยู่ที่ประเทศไทย"],["Thank you very much.","ขอบคุณมาก"]],
+  A2:[["Could you speak more slowly, please?","ช่วยพูดช้าลงหน่อยได้ไหม"],["I'm looking for the train station.","ฉันกำลังหาสถานีรถไฟ"],["What time does the shop open?","ร้านเปิดกี่โมง"],["I usually wake up at six o'clock.","ฉันมักตื่นตอนหกโมง"],["Can I pay by credit card?","จ่ายด้วยบัตรเครดิตได้ไหม"],["The weather is very hot today.","วันนี้อากาศร้อนมาก"]],
+  B1:[["I've been learning English for two years.","ฉันเรียนภาษาอังกฤษมาสองปีแล้ว"],["Would you mind if I opened the window?","คุณจะว่าอะไรไหมถ้าฉันเปิดหน้าต่าง"],["If it rains tomorrow, we'll stay at home.","ถ้าพรุ่งนี้ฝนตก เราจะอยู่บ้าน"],["I'm not sure, but I think it's on the left.","ไม่แน่ใจ แต่คิดว่าอยู่ทางซ้าย"],["Our products are fresh and delivered every morning.","สินค้าของเราสดและส่งทุกเช้า"]],
+  B2:[["I'd rather we discussed this in person.","ฉันอยากให้เราคุยเรื่องนี้กันต่อหน้ามากกว่า"],["Despite the traffic, we arrived on time.","แม้รถจะติด เราก็มาถึงตรงเวลา"],["It's worth considering all the options before deciding.","ควรพิจารณาทุกทางเลือกก่อนตัดสินใจ"],["Had I known earlier, I would have helped.","ถ้าฉันรู้เร็วกว่านี้ ฉันคงช่วยไปแล้ว"]],
+  C1:[["The proposal, while ambitious, lacks a realistic budget.","ข้อเสนอนี้แม้จะทะเยอทะยาน แต่ขาดงบประมาณที่สมจริง"],["Seldom have I seen such a remarkable performance.","ฉันแทบไม่เคยเห็นการแสดงที่ยอดเยี่ยมขนาดนี้"],["We need to strike a balance between quality and cost.","เราต้องหาจุดสมดุลระหว่างคุณภาพกับต้นทุน"]]
+};
+let target=["",""];
+function setTarget(en,th){ target=[en,th]; $("target").textContent=en; $("targetTh").textContent=th||""; $("speakResult").classList.add("hidden"); }
+function randomLocal(){ const arr=SENTENCES[S.settings.level]||SENTENCES.A2; let p; do{ p=arr[Math.floor(Math.random()*arr.length)]; }while(arr.length>1&&p[0]===target[0]); setTarget(p[0],p[1]); }
+$("newSentence").onclick=async()=>{
+  if(!S.settings.apiKey) return randomLocal();
+  const b=$("newSentence"); b.disabled=true; b.textContent="...";
+  try{
+    const j=parseJSON(await claude(`Create ONE useful everyday English sentence for a Thai learner at CEFR ${S.settings.level} to practise pronunciation (6-14 words). Vary the topic each time. Random seed: ${Math.random().toString(36).slice(2,7)}. Respond with ONLY JSON: {"en":"...","th":"Thai translation"}`,[{role:"user",content:"new sentence"}],150));
+    if(j&&j.en) setTarget(j.en,j.th); else randomLocal();
+  }catch(e){ randomLocal(); }
+  b.disabled=false; b.textContent="🎲 ประโยคใหม่";
+};
+$("playTarget").onclick=()=>speak(target[0]);
+$("playSlow").onclick=()=>speak(target[0],0.6);
+const norm = s => s.toLowerCase().replace(/[’']/g,"'").replace(/[^a-z0-9' ]/g," ").split(/\s+/).filter(Boolean);
+function compare(said){
+  const t=norm(target[0]), s=norm(said);
+  // LCS to align words
+  const dp=Array.from({length:t.length+1},()=>Array(s.length+1).fill(0));
+  for(let i=t.length-1;i>=0;i--) for(let j=s.length-1;j>=0;j--)
+    dp[i][j]= t[i]===s[j]?dp[i+1][j+1]+1:Math.max(dp[i+1][j],dp[i][j+1]);
+  const ok=new Set(); let i=0,j=0;
+  while(i<t.length&&j<s.length){ if(t[i]===s[j]){ok.add(i);i++;j++;} else if(dp[i+1][j]>=dp[i][j+1]) i++; else j++; }
+  const words=target[0].split(/\s+/); let k=0;
+  $("target").innerHTML = words.map(w=>{ const n=norm(w); if(!n.length) return esc(w); const cls=ok.has(k)?"ok":"miss"; k+=n.length; return `<span class="${cls}">${esc(w)}</span>`; }).join(" ");
+  const score=t.length?Math.round(ok.size/t.length*100):0;
+  $("speakScore").textContent=score+"%"+(score>=90?" 🎉":score>=70?" 👍":" 💪");
+  $("speakScore").style.color = score>=90?"var(--good)":score>=70?"var(--warn)":"var(--bad)";
+  $("heard").textContent = said||"(ไม่ได้ยินอะไร)";
+  $("speakResult").classList.remove("hidden");
+  if(score>=80) setRobot("happy");
+  bumpStreak();
+}
+if(!SR){ $("noSpeech").style.display="block"; $("speakMic").disabled=true; $("chatMic").classList.add("hidden"); $("checkMic").classList.add("hidden"); }
+$("speakMic").onclick=()=>{
+  $("target").textContent=target[0]; $("speakHint").textContent="กำลังฟัง... พูดได้เลย";
+  listen($("speakMic"), t=>$("heard").textContent=t, said=>{ $("speakHint").textContent="แตะไมค์แล้วพูด"; compare(said); });
+};
+
+/* ---------- SETTINGS ---------- */
+function fillSettings(){
+  const s=S.settings;
+  $("apiKey").value=s.apiKey; $("model").value=s.model; $("level").value=s.level; $("accent").value=s.accent;
+  $("rate").value=s.rate; $("rateVal").textContent=(+s.rate).toFixed(2)+"x";
+  $("autoSpeak").checked=!!s.autoSpeak;
+}
+$("rate").oninput=()=>$("rateVal").textContent=(+$("rate").value).toFixed(2)+"x";
+$("saveSet").onclick=()=>{
+  const prevLevel=S.settings.level;
+  Object.assign(S.settings,{apiKey:$("apiKey").value.trim(),model:$("model").value,level:$("level").value,accent:$("accent").value,rate:+$("rate").value,autoSpeak:$("autoSpeak").checked});
+  save(); toast("บันทึกแล้ว");
+  if(prevLevel!==S.settings.level) randomLocal();
+};
+$("exportBtn").onclick=()=>{
+  const copy=structuredClone(S); copy.settings.apiKey="";
+  const blob=new Blob([JSON.stringify(copy,null,1)],{type:"application/json"});
+  const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download="engai-backup-"+today()+".json"; a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+};
+$("importBtn").onclick=()=>$("importFile").click();
+$("importFile").onchange=async e=>{
+  const f=e.target.files[0]; if(!f) return;
+  try{
+    const d=JSON.parse(await f.text()); const key=S.settings.apiKey;
+    S=Object.assign(structuredClone(DEFAULT),d); S.settings=Object.assign({},DEFAULT.settings,d.settings||{});
+    if(!S.settings.apiKey) S.settings.apiKey=key;
+    save(); init(); toast("นำเข้าข้อมูลแล้ว");
+  }catch(err){ toast("ไฟล์ไม่ถูกต้อง"); }
+  e.target.value="";
+};
+$("clearChat").onclick=()=>{ if(window.confirm("ล้างแชททั้งหมด?")){ S.chats={}; save(); renderChat(); toast("ล้างแล้ว"); } };
+
+/* ---------- init ---------- */
+function init(){ renderStreak(); renderChips(); renderChat(); fillSettings(); randomLocal(); renderVocab(); if(!S.settings.apiKey) setTimeout(()=>toast("ไปที่ ⚙️ ตั้งค่า เพื่อใส่ API key ก่อนเริ่ม"),600); }
+init();
+</script>
+</body>
